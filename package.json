@@ -80,7 +80,7 @@
     "@gemeentenijmegen/semantic-html": "^0.1.35",
     "@gemeentenijmegen/web-components": "^0.1.35",
     "@stylistic/eslint-plugin": "^2",
-    "@types/aws-lambda": "^8.10.165",
+    "@types/aws-lambda": "^8.10.166",
     "@types/jest": "^30",
     "@types/mustache": "^4.2.6",
     "@types/node": "ts6.0",
@@ -119,7 +119,7 @@
     "eslint-plugin-import": "^2.32.0",
     "jest": "^30",
     "jest-junit": "^17",
-    "projen": "^0.105.41",
+    "projen": "^0.105.42",
     "ts-jest": "^29",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.0"
