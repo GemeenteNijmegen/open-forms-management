@@ -2,6 +2,14 @@
 <main id="main-content">
   <h1>ESF-controle</h1>
 
+  {{#hasTabs}}
+  <nav class="esf-tabs" aria-label="ESF-navigatie">
+    {{#tabs}}
+    <a class="esf-tabs__link{{#active}} esf-tabs__link--active{{/active}}" href="{{{href}}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>
+    {{/tabs}}
+  </nav>
+  {{/hasTabs}}
+
   <form method="post" action="/esf/zoeken" class="esf-form">
     <input type="hidden" name="{{csrfField}}" value="{{csrfToken}}">
     <div class="utrecht-form-field">

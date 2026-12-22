@@ -30,7 +30,8 @@ export const REGISTERED_PERMISSION_RESOURCES: PermissionResourceDefinition[] = [
     resource: 'esf',
     label: 'ESF',
     actions: [
-      { action: 'view', label: 'Bekijken' },
+      { action: 'view', label: 'Zoeken' },
+      { action: 'wachtopverwerking', label: 'Wacht op verwerking' },
     ],
     scopes: [],
   },

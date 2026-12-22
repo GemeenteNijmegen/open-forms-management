@@ -122,6 +122,17 @@ describe('serializeObjectsQuery', () => {
     expect(params.toString()).toBe('data_icontains=Aanmelden+sportactiviteit');
   });
 
+  it('serializes fields as one comma-separated parameter with nested paths', () => {
+    const params = serializeObjectsQuery({ fields: [['uuid'], ['record', 'data', 'formtaak', 'data', 'clientnummer']] });
+
+    expect(params.get('fields')).toBe('uuid,record__data__formtaak__data__clientnummer');
+  });
+
+  it('rejects empty fields', () => {
+    expect(() => serializeObjectsQuery({ fields: [] })).toThrow('at least one field');
+    expect(() => serializeObjectsQuery({ fields: [['record', '']] })).toThrow('fields path must not be empty');
+  });
+
   it('produces an empty query for an empty ObjectsQuery', () => {
     expect(serializeObjectsQuery({}).toString()).toBe('');
   });

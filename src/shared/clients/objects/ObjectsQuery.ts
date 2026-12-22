@@ -29,15 +29,18 @@ export interface ObjectsQuery {
   pageSize?: number;
   date?: string;
   registrationDate?: string;
+  /**
+   * Only these fields come back, e.g. `[['uuid'], ['record', 'data', 'status']]`. Nested paths into `record.data` work.
+   * The response is still parsed as an object resource, so a `record` field must be among them.
+   */
+  fields?: string[][];
 }
 
 const MAX_PAGE_SIZE = 500;
 
 /**
  * `data_attrs` is deprecated on the Objects API and intentionally not
- * supported. `fields` is left out too: projection changes the response
- * shape per call, which the client's typed response contract does not
- * model.
+ * supported.
  */
 export function serializeObjectsQuery(query: ObjectsQuery): URLSearchParams {
   const params = new URLSearchParams();
@@ -75,8 +78,24 @@ export function serializeObjectsQuery(query: ObjectsQuery): URLSearchParams {
   for (const filter of query.dataFilters ?? []) {
     params.append('data_attr', serializeDataAttributeFilter(filter));
   }
+  if (query.fields) {
+    params.set('fields', serializeFields(query.fields));
+  }
 
   return params;
+}
+
+function serializeFields(fields: string[][]): string {
+  if (fields.length === 0) {
+    throw new Error('Objects query fields must contain at least one field');
+  }
+  return fields.map((path) => {
+    requireNonEmptyPath(path, 'fields');
+    if (path.some((segment) => segment.includes(','))) {
+      throw new Error('Objects query fields path must not contain a comma');
+    }
+    return path.join('__');
+  }).join(',');
 }
 
 export function serializeOrdering(ordering: ObjectsOrdering): string {
