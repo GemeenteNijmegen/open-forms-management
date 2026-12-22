@@ -196,8 +196,9 @@ footer {
   }
 }
 
-/* Route-based subnavigation between /sport and /sport/overzichten, no client-side tab state/framework. */
-.sport-tabs {
+/* Route-based subnavigation between /sport and /sport/overzichten (and /esf and /esf/afgerond), no client-side tab state/framework. */
+.sport-tabs,
+.esf-tabs {
   display: flex;
   gap: var(--nijmegen-space-200);
   border-bottom: 1px solid var(--nijmegen-color-border-default);
@@ -205,7 +206,8 @@ footer {
 }
 
 /* An explicit color, not the browser's default link blue/visited-purple: this is a tab, not a body-text link. */
-.sport-tabs__link {
+.sport-tabs__link,
+.esf-tabs__link {
   display: inline-block;
   padding-block: var(--nijmegen-space-100);
   border-bottom: 2px solid transparent;
@@ -213,7 +215,8 @@ footer {
   text-decoration: none;
 }
 
-.sport-tabs__link--active {
+.sport-tabs__link--active,
+.esf-tabs__link--active {
   border-bottom-color: var(--utrecht-link-color);
   color: var(--utrecht-link-color);
   font-weight: 600;
@@ -869,6 +872,11 @@ footer {
 .esf-form .utrecht-select.utrecht-select--html-select:not([multiple]) {
   padding-inline-end: var(--nijmegen-space-300);
   background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6" /></svg>');
+}
+
+.esf-explanation {
+  max-inline-size: 60em;
+  margin-block-end: var(--nijmegen-space-200);
 }
 
 .esf-message,

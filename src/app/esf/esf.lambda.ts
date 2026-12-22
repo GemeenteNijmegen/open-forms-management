@@ -3,9 +3,11 @@ import { ApiGatewayV2Response, Response } from '@gemeentenijmegen/apigateway-htt
 import { environmentVariables } from '@gemeentenijmegen/utils';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { EsfSearchService } from './data/EsfSearchService';
+import { EsfWachtOpVerwerkingService } from './data/EsfWachtOpVerwerkingService';
 import { getEsfObjectsClient } from './data/getEsfObjectsClient';
 import { EsfPageHandler } from './ui/EsfPageHandler';
 import { EsfSearchHandler } from './ui/EsfSearchHandler';
+import { EsfWachtOpVerwerkingHandler } from './ui/EsfWachtOpVerwerkingHandler';
 import { errorReason } from '../../observability/errorReason';
 import { logger } from '../../observability/Logger';
 import { countMetric, metrics } from '../../observability/Metrics';
@@ -23,6 +25,10 @@ const searchHandler = new EsfSearchHandler(authorizationService, auditTrail, asy
   const env = environmentVariables(['ESF_OBJECTTYPE_URL'] as const);
   return new EsfSearchService(await getEsfObjectsClient(), env.ESF_OBJECTTYPE_URL);
 });
+const wachtOpVerwerkingHandler = new EsfWachtOpVerwerkingHandler(authorizationService, auditTrail, async () => {
+  const env = environmentVariables(['ESF_OBJECTTYPE_URL'] as const);
+  return new EsfWachtOpVerwerkingService(await getEsfObjectsClient(), env.ESF_OBJECTTYPE_URL);
+});
 
 export async function handler(event: APIGatewayProxyEventV2, context: Context): Promise<ApiGatewayV2Response> {
   bindRequestLogging(context);
@@ -31,6 +37,12 @@ export async function handler(event: APIGatewayProxyEventV2, context: Context): 
     const identity = await requireSession(cookieHeader, dynamoDBClient, auditTrail);
     if (!identity) {
       return Response.redirect('/login', 302);
+    }
+    if (event.routeKey === 'POST /esf/wacht-op-verwerking') {
+      return await wachtOpVerwerkingHandler.handleList(identity, cookieHeader, event.body, Boolean(event.isBase64Encoded));
+    }
+    if (event.routeKey === 'GET /esf/wacht-op-verwerking') {
+      return await wachtOpVerwerkingHandler.handlePage(identity);
     }
     if (event.requestContext.http.method === 'POST') {
       return await searchHandler.handleRequest(identity, cookieHeader, event.body, Boolean(event.isBase64Encoded));

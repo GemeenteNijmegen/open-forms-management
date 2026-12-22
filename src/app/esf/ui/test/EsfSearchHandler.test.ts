@@ -44,6 +44,7 @@ describe('EsfSearchHandler', () => {
         periodenummer: '202610',
         clientnummer: NUMMER,
         dossiernummer: '90000001',
+        ofNummer: 'OF-TEST01',
         records: [
           { index: 1, status: 'open', registrationAt: '2026-10-02' }, { index: 2, status: 'open', registrationAt: '2026-10-05' },
         ],
@@ -57,8 +58,10 @@ describe('EsfSearchHandler', () => {
     expect(response.body).toContain('Periode 202610: 1 ESF-taak gevonden');
     expect(response.body.match(/<td>open<\/td>/g)).toHaveLength(2);
     expect(auditTrail.events.map((event) => event.eventType)).toEqual(['ESF_SEARCH_STARTED', 'ESF_SEARCH_FINISHED']);
+    expect(auditTrail.events[1].metadata).toMatchObject({ objectUuids: '11111111-1111-4111-8111-111111111111', ofNummers: 'OF-TEST01' });
     expect(JSON.stringify(auditTrail.events)).not.toContain(NUMMER);
     expect(JSON.stringify(logs)).not.toContain(NUMMER);
+    expect(JSON.stringify(logs)).not.toContain('OF-TEST01');
   });
 
   it.each([

@@ -1,4 +1,5 @@
 import { EsfFormValues } from './EsfSearchValidation';
+import { EsfTab } from './EsfTabs';
 import { CSRF_FORM_FIELD } from '../../../shared/security/csrf/CsrfProtection';
 import { EsfSearchResult, EsfTask } from '../data/EsfSearchService';
 
@@ -6,6 +7,7 @@ export type EsfFailure = 'objects' | 'audit';
 
 export interface EsfViewInput {
   csrfToken: string;
+  tabs?: EsfTab[];
   values?: EsfFormValues;
   errors?: string[];
   result?: EsfSearchResult;
@@ -18,6 +20,8 @@ export function buildEsfViewModel(input: EsfViewInput): Record<string, unknown> 
   return {
     csrfField: CSRF_FORM_FIELD,
     csrfToken: input.csrfToken,
+    tabs: input.tabs ?? [],
+    hasTabs: (input.tabs ?? []).length > 1,
     periodenummer: values.periodenummer,
     zoekwaarde: values.zoekwaarde,
     zoeksoortOptions: [
