@@ -38,5 +38,6 @@ export class EsfFeature extends Construct {
     const integration = new HttpLambdaIntegration('integration-esf-function', pageFunction);
     props.managementApi.api.addRoutes({ path: '/esf', methods: [HttpMethod.GET], integration });
     props.managementApi.api.addRoutes({ path: '/esf/zoeken', methods: [HttpMethod.POST], integration });
+    props.managementApi.api.addRoutes({ path: '/esf/wacht-op-verwerking', methods: [HttpMethod.GET, HttpMethod.POST], integration });
   }
 }

@@ -14,6 +14,7 @@ function handlerWithGrants(grants: { resource: string; actions: string[] }[], au
 describe('EsfPageHandler', () => {
   it.each([
     ['esf:view', [{ resource: 'esf', actions: ['view'] }]],
+    ['esf resource admin', [{ resource: 'esf', actions: ['*'] }]],
     ['global admin', [{ resource: '*', actions: ['*'] }]],
   ])('shows the search form with a CSRF token for %s', async (_label, grants) => {
     const response = await handlerWithGrants(grants).handleRequest(identity);
@@ -22,6 +23,20 @@ describe('EsfPageHandler', () => {
     expect(response.body).toContain('action="/esf/zoeken"');
     expect(response.body).toMatch(/name="csrfToken" value="[^"]+"/);
     expect(response.cookies?.[0]).toContain('__Host-csrf=');
+  });
+
+  it('shows the Wacht op verwerking tab only with esf:wachtopverwerking', async () => {
+    const withBoth = await handlerWithGrants([{ resource: 'esf', actions: ['view', 'wachtopverwerking'] }]).handleRequest(identity);
+    const viewOnly = await handlerWithGrants([{ resource: 'esf', actions: ['view'] }]).handleRequest(identity);
+
+    expect(withBoth.body).toContain('href="/esf/wacht-op-verwerking">Wacht op verwerking</a>');
+    expect(viewOnly.body).not.toContain('/esf/wacht-op-verwerking');
+  });
+
+  it('denies esf:wachtopverwerking alone, whose ESF menu entry leads to /esf/wacht-op-verwerking instead', async () => {
+    const response = await handlerWithGrants([{ resource: 'esf', actions: ['wachtopverwerking'] }]).handleRequest(identity);
+
+    expect(response.statusCode).toBe(403);
   });
 
   it('denies a medewerker with only sport and woonbehoefte rights', async () => {

@@ -23,6 +23,8 @@ export interface EsfTask {
   periodenummer: string;
   clientnummer: string;
   dossiernummer: string;
+  /** formulierreferentie of the submission, only once the inwoner has submitted the form. For the audit, not shown. */
+  ofNummer?: string;
   records: EsfTaskRecord[];
 }
 
@@ -39,6 +41,7 @@ const esfTaskDataSchema = z.object({
       clientnummer: z.string(),
       dossiernummer: z.string(),
     }),
+    verzonden_data: z.object({ formulierreferentie: z.string().optional() }).optional().catch(undefined),
   }),
 });
 
@@ -100,6 +103,7 @@ export class EsfSearchService {
       periodenummer: current.formtaak.data.periodenummer,
       clientnummer: current.formtaak.data.clientnummer,
       dossiernummer: current.formtaak.data.dossiernummer,
+      ...(current.formtaak.verzonden_data?.formulierreferentie ? { ofNummer: current.formtaak.verzonden_data.formulierreferentie } : {}),
       records,
     };
   }

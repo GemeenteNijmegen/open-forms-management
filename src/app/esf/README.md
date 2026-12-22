@@ -2,7 +2,7 @@
 
 Zoekpagina waarmee functioneel beheerders nakijken of er voor een maand een ESF-taak bestaat en welke statussen die taak heeft gehad. Beheerders
 hebben geen toegang tot de Objects API zelf. Deze pagina laat daarom alleen zien wat voor die controle nodig is. De pagina leest alleen en
-verandert niets in Objects.
+verandert niets in Objects. Het tabblad Wacht op verwerking toont per periode de taken die afgerond zijn maar nog niet verwerkt.
 
 Een beheerder vult het periodenummer in (YYYYMM), kiest clientnummer of dossiernummer en vult de waarde in. Bij elke gevonden taak staan de periode,
 het clientnummer, het dossiernummer, het object-UUID en alle records met index, status en registratiedatum, zoals ze in Objects staan. Herhaalde
@@ -36,15 +36,35 @@ gecontroleerd.
 Periodenummer is zes cijfers met een maand van 01 tot en met 12. Het nummer is maximaal 30 tekens en blijft een string, zoals in het
 ESFTaak-schema, dus voorloopnullen blijven staan. Alleen een dubbele underscore wordt geweigerd, omdat de Objects API die in een filterwaarde niet accepteert.
 
+## Wacht op verwerking
+
+Toont per periode de ESF-taken met status afgerond die nog niet de status verwerkt hebben: de inwoner heeft het formulier ingediend, de verwerking
+volgt nog. Een taak die hier langer staat, kan de beheerder nakijken. Per taak staan de datum van afronden, het OF-nummer en het dossiernummer, de
+oudste bovenaan. De Objects API geeft alleen een datum, geen tijd.
+
+```mermaid
+flowchart LR
+    B[Periode] --> L[Objects: lijst met status afgerond]
+    L --> R[Tabel]
+```
+
+Eén lijstaanroep op ESF-objecttype, soort formtaak, periode en status afgerond. Met fields komen alleen de getoonde velden mee, dus geen BSN,
+clientnummer, naam of formulierdata. Sortering op registratiedatum en uuid houdt de volgorde over pagina's vast. Wijkt een object af van het filter
+of komt het dubbel voor, dan volgt een storingsmelding in plaats van een onjuiste lijst. De lijst is een momentopname: verandert er tijdens het
+ophalen een status, dan geeft opnieuw opvragen de actuele stand.
+
 ## Rechten en audit
 
-De pagina staat onder GET /esf en zoekt via POST /esf/zoeken, zodat de zoekwaarde niet in een URL terechtkomt. Zowel de sessie als het recht esf:view
-worden in de Lambda gecontroleerd, ook voor globale admins. Het menu verbergen is geen beveiliging. De pagina heeft een eigen read-only token in een
-eigen secret en valt nooit terug op een ander token. Responses zijn no-store.
+esf:view geeft Zoeken, esf:wachtopverwerking geeft Wacht op verwerking en esf:* geeft toegang tot alle tabbladen. Je ziet alleen de tabbladen waar
+je recht op hebt. Het recht wordt bij elke aanvraag op de server gecontroleerd, niet alleen door het menu-item te verbergen. De pagina heeft een
+eigen read-only token en responses worden niet gecachet.
 
-Clientnummer en dossiernummer zijn herleidbaar naar een persoon. Ze staan alleen in het resultaat, niet in logs of audit. Die bevatten het zoektype,
-de periode, aantallen, de uitkomst en de medewerker. De audit van de start wordt geschreven voordat Objects wordt aangeroepen en faalt dat
-schrijven, dan volgt geen zoekactie. Dat wijkt af van recordAudit, dat fouten slikt.
+Beide formulieren gebruiken POST met CSRF, zodat een zoekwaarde niet in een URL komt. Elke handeling geeft een audit-regel bij de start en bij het
+einde (ESF_SEARCH en ESF_WACHT_OP_VERWERKING, elk STARTED en FINISHED). Zonder vastgelegde start wordt er niets opgevraagd. De regel van het einde
+bevat de medewerker, de periode, het aantal en de object-UUID's en OF-nummers van wat getoond is.
+
+Het clientnummer is herleidbaar naar een persoon. Het staat alleen op het scherm van de zoekactie, niet in logs of audit, en de beheerder moet het
+al kennen om erop te zoeken. Logs bevatten ook geen OF-nummers.
 
 ## Keuzes
 

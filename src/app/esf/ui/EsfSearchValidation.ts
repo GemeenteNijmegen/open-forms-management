@@ -21,8 +21,8 @@ export function validateEsfSearch(form: URLSearchParams): EsfSearchValidation {
   };
 
   const errors: string[] = [];
-  if (!PERIODENUMMER_PATTERN.test(values.periodenummer)) {
-    errors.push('Vul de periode in als JJJJMM, bijvoorbeeld 202610.');
+  if (!isValidPeriodenummer(values.periodenummer)) {
+    errors.push(PERIODENUMMER_ERROR);
   }
   if (!isSearchType(values.zoeksoort)) {
     errors.push('Kies clientnummer of dossiernummer.');
@@ -39,6 +39,12 @@ export function validateEsfSearch(form: URLSearchParams): EsfSearchValidation {
     values,
     request: { periodenummer: values.periodenummer, searchType: values.zoeksoort, searchValue: values.zoekwaarde },
   };
+}
+
+export const PERIODENUMMER_ERROR = 'Vul de periode in als JJJJMM, bijvoorbeeld 202610.';
+
+export function isValidPeriodenummer(value: string): boolean {
+  return PERIODENUMMER_PATTERN.test(value);
 }
 
 // The Objects API filter uses a double underscore as separator, so a value cannot contain one.

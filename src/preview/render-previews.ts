@@ -1,6 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { esfInvalidInput, esfNotFound, esfOneTask, esfSearchForm, esfUnavailable } from './fixtures/esf';
+import {
+  esfInvalidInput, esfNotFound, esfOneTask, esfSearchForm, esfUnavailable,
+  esfWachtOpVerwerkingForm, esfWachtOpVerwerkingList, esfWachtOpVerwerkingNone,
+} from './fixtures/esf';
 import { forbiddenData } from './fixtures/forbidden';
 import { homeWithFeatures, noPermissionsData, notFoundData } from './fixtures/home';
 import { loginData } from './fixtures/login';
@@ -33,6 +36,7 @@ import {
   woonbehoefteOverviewWithMix, woonbehoefteRankingOverview,
   woonbehoefteReportsOverview, woonbehoefteReportsOverviewEmpty,
 } from './fixtures/woonbehoefte';
+import esfWachtOpVerwerkingTemplate from '../app/esf/templates/esf-wacht-op-verwerking.mustache';
 import esfTemplate from '../app/esf/templates/esf.mustache';
 import homeTemplate from '../app/home/templates/home.mustache';
 import noPermissionsTemplate from '../app/home/templates/no-permissions.mustache';
@@ -109,6 +113,7 @@ const ROUTE_TO_PREVIEW_FILE: Record<string, string> = {
   '/woonbehoefte/additional-evidence': 'woonbehoefte-additional-evidence-overview',
   '/woonbehoefte/overzichten': 'woonbehoefte-reports-overview',
   '/esf': 'esf',
+  '/esf/wacht-op-verwerking': 'esf-wacht-op-verwerking',
 };
 
 function stubFileName(route: string): string {
@@ -267,6 +272,9 @@ export async function renderAll(): Promise<void> {
     'esf-not-found': render(esfTemplate, esfNotFound.page, esfNotFound.data),
     'esf-invalid-input': render(esfTemplate, esfInvalidInput.page, esfInvalidInput.data),
     'esf-unavailable': render(esfTemplate, esfUnavailable.page, esfUnavailable.data),
+    'esf-wacht-op-verwerking': render(esfWachtOpVerwerkingTemplate, esfWachtOpVerwerkingForm.page, esfWachtOpVerwerkingForm.data),
+    'esf-wacht-op-verwerking-list': render(esfWachtOpVerwerkingTemplate, esfWachtOpVerwerkingList.page, esfWachtOpVerwerkingList.data),
+    'esf-wacht-op-verwerking-none': render(esfWachtOpVerwerkingTemplate, esfWachtOpVerwerkingNone.page, esfWachtOpVerwerkingNone.data),
   };
 
   const stubRoutes = findUnregisteredRoutes(Object.values(pages));

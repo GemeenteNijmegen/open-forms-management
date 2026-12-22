@@ -1,0 +1,77 @@
+{{>header}}
+<main id="main-content">
+  <h1>ESF-controle</h1>
+
+  {{#hasTabs}}
+  <nav class="esf-tabs" aria-label="ESF-navigatie">
+    {{#tabs}}
+    <a class="esf-tabs__link{{#active}} esf-tabs__link--active{{/active}}" href="{{{href}}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>
+    {{/tabs}}
+  </nav>
+  {{/hasTabs}}
+
+  <div class="esf-explanation">
+    <p class="utrecht-paragraph">Deze taken zijn door de inwoner ingediend, maar nog niet verwerkt. De lijst toont alle taken van de gekozen
+      periode met de status afgerond die nog niet de status verwerkt hebben. De lijst toont geen persoonsgegevens.</p>
+  </div>
+
+  <form method="post" action="/esf/wacht-op-verwerking" class="esf-form">
+    <input type="hidden" name="{{csrfField}}" value="{{csrfToken}}">
+    <div class="utrecht-form-field">
+      <label class="utrecht-form-label" for="periodenummer">Periode</label>
+      <input type="text" class="utrecht-textbox esf-form__periode" id="periodenummer" name="periodenummer" value="{{periodenummer}}" inputmode="numeric" maxlength="6" placeholder="JJJJMM" required>
+    </div>
+    <button type="submit" class="utrecht-button utrecht-button--primary-action">Tonen</button>
+  </form>
+
+  {{#hasErrors}}
+  <div class="utrecht-alert utrecht-alert--error esf-message" role="alert">
+    <div class="utrecht-alert__content">
+      {{#errors}}
+      <p class="utrecht-alert__message">{{.}}</p>
+      {{/errors}}
+    </div>
+  </div>
+  {{/hasErrors}}
+
+  {{#failureMessage}}
+  <div class="utrecht-alert utrecht-alert--error esf-message" role="alert">
+    <div class="utrecht-alert__content">
+      <p class="utrecht-alert__message">{{failureMessage}}</p>
+    </div>
+  </div>
+  {{/failureMessage}}
+
+  {{#noneMessage}}
+  <div class="utrecht-alert utrecht-alert--info esf-message" role="status">
+    <div class="utrecht-alert__content">
+      <p class="utrecht-alert__message">{{noneMessage}}</p>
+    </div>
+  </div>
+  {{/noneMessage}}
+
+  {{#results}}
+  <section class="esf-results" aria-labelledby="esf-results-heading">
+    <h2 id="esf-results-heading" class="utrecht-heading-2">{{heading}}</h2>
+    <table class="esf-records">
+      <thead>
+        <tr>
+          <th scope="col">Afgerond op</th>
+          <th scope="col">OF-nummer</th>
+          <th scope="col">Dossiernummer</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#tasks}}
+        <tr>
+          <td>{{afgerondOp}}</td>
+          <td>{{ofNummer}}</td>
+          <td>{{dossiernummer}}</td>
+        </tr>
+        {{/tasks}}
+      </tbody>
+    </table>
+  </section>
+  {{/results}}
+</main>
+{{>footer}}

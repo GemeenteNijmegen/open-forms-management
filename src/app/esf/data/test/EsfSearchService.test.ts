@@ -44,7 +44,8 @@ describe('EsfSearchService', () => {
   it('filters on type, soort, period and number, and shows every task and record as received without other fields', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.startsWith(`${BASE_URL}objects?`)) {
-        return jsonResponse(200, page([esfObject(UUID_2, taskData('verwerkt', '202610', '90000002')), esfObject(UUID_1, taskData('verwerkt'))]));
+        const submitted = { ...taskData('verwerkt'), formtaak: { ...(taskData('verwerkt').formtaak as object), verzonden_data: { formulierreferentie: 'OF-TEST01' } } };
+        return jsonResponse(200, page([esfObject(UUID_2, taskData('verwerkt', '202610', '90000002')), esfObject(UUID_1, submitted)]));
       }
       if (url.includes(UUID_1)) {
         return jsonResponse(200, page([historyRecord(3, taskData('afgerond')), historyRecord(1, taskData('open')), historyRecord(2, taskData('open')), historyRecord(4, taskData('verwerkt'))]));
@@ -68,6 +69,7 @@ describe('EsfSearchService', () => {
           periodenummer: '202610',
           clientnummer: '100000001',
           dossiernummer: '90000001',
+          ofNummer: 'OF-TEST01',
           records: [
             { index: 1, status: 'open', registrationAt: '2026-10-02' },
             { index: 2, status: 'open', registrationAt: '2026-10-03' },
